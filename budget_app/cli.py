@@ -7,7 +7,7 @@ from budget_app.repository import (
     BudgetRepository, CategoryRepository, TransactionRepository,
 )
 from budget_app.service import BudgetService, CategoryService, TransactionService
-
+from budget_app.validators import validate_date
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 # path 객체는 /로 붙일 수 있음.
@@ -29,12 +29,12 @@ def build_parser() -> argparse.ArgumentParser:
     add = sub.add_parser("add", help="거래 추가")
 
     # 여기 써 있는 애들만 들어갈 수 있다.
-    add.add_argument("type", choices=["income", "expense"])
-    # string을 int로 변환
-    add.add_argument("amount", type=int)
-    add.add_argument("category")
-    add.add_argument("description")
-    add.add_argument("date", help="YYYY-MM-DD")
+    # add.add_argument("type", choices=["income", "expense"])
+    # # string을 int로 변환
+    # add.add_argument("amount", type=int)
+    # add.add_argument("category")
+    # add.add_argument("description")
+    # add.add_argument("date", help="YYYY-MM-DD")
 
     # --- [ list ] ---
     sub.add_parser("list", help="전체 거래 조회")
@@ -104,6 +104,47 @@ def format_transaction(item: Transaction) -> str:
         f"{item.category} | {item.description}"
     )
 
+def prompt_add_transaction(service):
+    # date = input("날짜(YYYY-MM-DD): ").strip()
+
+    while True:
+        date = input("날짜(YYYY-MM-DD): ").strip()
+
+        try:
+            validate_date(date)
+            break
+        except ValueError as e:
+            print(f"오류: {e}")
+
+
+    transaction_type = input("타입(income/expense): ").strip()
+    category = input("카테고리: ").strip()
+    amount = input("금액(양수): ").strip()
+    memo = input("메모(선택): ").strip()
+
+    tags_input = input(
+        "태그(쉼표로 구분, 없으면 엔터): "
+    ).strip()
+
+    tags = [
+        tag.strip()
+        for tag in tags_input.split(",")
+        if tag.strip()
+    ]
+
+    transaction = service.add_transaction(
+        date=date,
+        transaction_type=transaction_type,
+        category=category,
+        amount=int(amount),
+        memo=memo,
+        tags=tags,
+    )
+
+    print(f"[저장 완료] id={transaction.id}")
+
+    return transaction
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -130,9 +171,11 @@ def main() -> int:
         budgets = BudgetService(budget_repo, category_repo)
 
         if args.command == "add":
-            item = transactions.add_transaction(
-                args.type, args.amount, args.category, args.description, args.date
-            )
+            # item = transactions.add_transaction(
+            #     args.type, args.amount, args.category, args.description, args.date
+            # )
+
+            item = prompt_add_transaction(transactions)
             print("거래를 추가했습니다:", format_transaction(item))
 
         elif args.command == "list":

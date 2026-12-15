@@ -2,6 +2,25 @@ from datetime import datetime
 
 from budget_app.models import Budget, Category, Transaction
 
+def validate_date(value: str) -> None:
+    if not isinstance(value, str):
+        raise ValueError("날짜는 문자열이어야 합니다.")
+
+    try:
+        parsed_date = datetime.strptime(value, "%Y-%m-%d")
+
+        # 입력 형식까지 정확하게 일치하는지 확인
+        if parsed_date.strftime("%Y-%m-%d") != value:
+            raise ValueError
+        # if parsed_date.isoformat() != value:
+        #     raise ValueError
+
+    except ValueError:
+        raise ValueError(
+            f"올바르지 않은 날짜입니다: {value} "
+            "(YYYY-MM-DD 형식으로 입력하세요.)"
+        )
+
 
 def validate_month(month: str) -> None:
     try:
@@ -24,6 +43,7 @@ def validate_transaction(transaction: Transaction) -> None:
     if not isinstance(transaction.date, str):
         raise ValueError("날짜는 YYYY-MM-DD 형식이어야 합니다.")
     try:
+        validate_date(transaction.date)
         datetime.strptime(transaction.date, "%Y-%m-%d")
     except ValueError:
         raise ValueError("날짜는 YYYY-MM-DD 형식의 올바른 날짜여야 합니다.") from None

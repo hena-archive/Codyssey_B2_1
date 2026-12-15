@@ -30,8 +30,14 @@ class TransactionService:
         return max((item.id for item in self.repository.get_all()), default=0) + 1
 
     def add_transaction(
-        self, transaction_type: TransactionType, amount: int,
-        category: str, description: str, date: str,
+        self, 
+        transaction_type: TransactionType, 
+        amount: int,
+        category: str, 
+        description: str, 
+        date: str,
+        memo: str = "",
+        tags: list[str] | None = None,
     ) -> Transaction:
         transaction = Transaction(
             self._next_id(), transaction_type, amount, category.strip(),

@@ -22,11 +22,16 @@ class JsonlRepository:
         self.file_path = file_path
         self.from_dict = from_dict
         self.to_dict = to_dict
+        # parents: 중간 경로 폴더가 없어도 한꺼번에 다 만들어 줍니다.
+        # exist_ok=True: 폴더가 이미 존재해도 에러
         self.file_path.parent.mkdir(parents=True, exist_ok=True)
+        
+        # exist_ok=True: 파일이 이미 있다면 기존 데이터를 절대 지우지 않고 그대로 둡니다
         self.file_path.touch(exist_ok=True)
 
     def get_all(self) -> Iterator[T]:
-        with self.file_path.open("r", encoding="utf-8") as file:
+        with self.file_path.open("r", encoding="utf-8-sig") as file:
+            print("get_all\n")
             for line_number, line in enumerate(file, start=1):
                 if not line.strip():
                     continue
@@ -124,7 +129,7 @@ def category_to_dict(item: Category) -> dict:
 def budget_to_dict(item: Budget) -> dict:
     return {"id": item.id, "month": item.month, "category": item.category, "amount": item.amount}
 
-
+# 상속이었음...
 class TransactionRepository(JsonlRepository):
     def __init__(self, file_path: Path) -> None:
         super().__init__(file_path, transaction_from_dict, transaction_to_dict)
